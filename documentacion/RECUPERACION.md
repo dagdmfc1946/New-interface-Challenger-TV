@@ -4,6 +4,8 @@
 
 El respaldo inicial es inventario y copia de ajustes consultables por ADB. **No es una imagen del firmware, no contiene sesiones privadas de apps y no garantiza rescatar un TV que no arranque.** El original y sus claves están fuera del repositorio.
 
+Antes de la actualización 3.1.0 también se guardó localmente el APK instalado anterior. Esa copia no incluye los datos privados de la app. Para volver al código anterior conservando datos, preparar una compilación con la misma firma y versionCode superior al instalado, y actualizar con `adb install -r`. Un APK antiguo con versionCode menor puede ser rechazado; no desinstalar ni limpiar almacenamiento para forzar la reversión. La alternativa de desactivar el asistente y volver a Google TV sigue disponible.
+
 ## Estado que se revierte
 
 Google TV continúa instalado, habilitado y como HOME efectivo. La nueva interfaz aparece mediante HomeKeyService. Por ello **seleccionar Google TV como predeterminado sin desactivar el asistente puede no bastar**: primero hay que retirar la redirección.

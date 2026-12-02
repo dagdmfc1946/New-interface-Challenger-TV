@@ -13,6 +13,12 @@
 
 El escudo y las marcas pertenecen a sus titulares; no se declaran bajo la licencia MIT del código ni se afirma afiliación oficial. Los iconos de las apps se obtienen de las apps instaladas. El video aportado por el propietario y el código upstream conservan la atribución y condiciones descritas en README y UPSTREAM-LICENSE.
 
+## Escudos de los rivales
+
+Desde la versión 3.1.0 se consulta el CDN de escudos enlazado por la agenda pública de DataFactory: `https://1287719000.rsc.cdn77.org/escudos/<ID>.gif`. Solo se admite un identificador numérico del equipo local o visitante del encuentro; no se aceptan URLs arbitrarias. Se descarga una imagen del rival en segundo plano y se conserva una sola imagen en caché privada con su ID. Es una conexión pública sin cuentas ni cookies; el servidor puede ver la IP pública y los datos normales de la petición.
+
+No se incluyen estos escudos rivales en el APK ni se suben sus descargas o capturas a GitHub. Las marcas y derechos siguen perteneciendo a cada club; este mecanismo no establece una licencia de redistribución ni afiliación oficial. Si no se obtiene una imagen fiable, la tarjeta mantiene el nombre y omite ese escudo.
+
 ## Video y alcance de la publicación
 
 El video de opción 3 fue aportado por el propietario y convertido a una copia 720p sin audio ni metadatos personales; el fotograma proviene de ese video. No se ha documentado una licencia de redistribución general del clip ni del escudo. No se afirma que sean de dominio público o que la MIT de la base los cubra. La atribución identifica procedencia, no sustituye permiso.

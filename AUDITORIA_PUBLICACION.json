@@ -1,5 +1,5 @@
 {
-  "checked_files": 267,
+  "checked_files": 269,
   "known_private_values_detected": 0,
   "google_account_emails_detected": 0,
   "full_backups_included": false,
@@ -7,9 +7,11 @@
   "signing_and_adb_keys_included": false,
   "sanitized_backup_zip_inspected": true,
   "git_commit_author": "GitHub noreply",
-  "scanned_files_and_zip_entries": 273,
+  "scanned_files_and_zip_entries": 275,
   "personal_greeting_published": false,
-  "documentation_markdown_files": 19,
-  "documentation_local_links_checked": 164,
-  "documentation_broken_local_links": 0
+  "documentation_markdown_files": 20,
+  "documentation_local_links_checked": 177,
+  "documentation_broken_local_links": 0,
+  "latest_version": "3.1.0",
+  "latest_review_date": "2026-12-01"
 }

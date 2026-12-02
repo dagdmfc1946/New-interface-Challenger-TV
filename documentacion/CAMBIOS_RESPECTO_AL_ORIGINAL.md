@@ -20,7 +20,7 @@ No se flasheó firmware, obtuvo root, desbloqueó el arranque, desinstaló ningu
 | Saludo | No personalizado por esta app | Franja colombiana: mañana desde 05:00, tarde desde 12:00, noche desde 18:00 |
 | Ajustes | Paneles de Google/fabricante | Mismos paneles; acceso desde la nueva interfaz |
 | Temporizador | Panel nativo del sistema | Acceso nuevo al mismo panel Realtek entre red y Ajustes; no crea un servicio de apagado propio |
-| Millonarios | Sin tarjeta propia | Agenda pública con caché y escudo local; tarjeta 330 × 86 dp, escudo 68 dp y línea secundaria menor |
+| Millonarios | Sin tarjeta propia | Agenda pública con caché; tarjeta 300 × 86 dp, escudos de local/visitante de 60 dp de ancho, texto centrado y competición/fase/edición del encuentro |
 | Accesibilidad | Estado anterior preservado en copia privada | Se añadió solo HomeKeyService y se habilitó el indicador global; sin filtrado de teclas ni lectura de contenido |
 | TDT, HDMI, AV y duplicación | Servicios originales | No se desactivaron; validación física pendiente |
 | Voz y mando | Servicios del fabricante/Google | Se conservan; no se añadió filtrado de sus teclas; pruebas físicas pendientes |
@@ -28,6 +28,8 @@ No se flasheó firmware, obtuvo root, desbloqueó el arranque, desinstaló ningu
 | Actualizaciones y Play Store | Disponibles en el sistema | No se desactivaron ni reemplazaron |
 
 La conservación de un servicio o ajuste no equivale por sí sola a haber comprobado físicamente cada función. El detalle está en el [checklist](CHECKLIST_VALIDACION.md).
+
+Desde la actualización del 1 de diciembre de 2026, la fecha española del inicio incluye el año. El salvapantallas conserva su formato independiente. El escudo rival se descarga con límites y caché privada, sin incluir nuevas imágenes rivales en el repositorio. Consulta [fuentes, cambios y límites](ACTUALIZACION_AGENDA_2026-12-01.md).
 
 ## Respecto a Clean Your TV
 

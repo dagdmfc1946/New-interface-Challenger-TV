@@ -4,9 +4,23 @@
 
 ## Estado actual y compilación
 
-La interfaz está instalada y el asistente HOME autorizado está activo. No se ha completado el ensayo de dos días ni toda la validación física. El archivo de referencia del APK es [VERIFICACION_COMPILACION.json](../VERIFICACION_COMPILACION.json): **267 pruebas en 42 suites, 0 fallos, 0 errores y 0 omitidas; lint con 0 errores y 91 advertencias**. El hash leído en el TV coincidió con el compilado.
+La versión 3.1.0 está instalada y el asistente HOME autorizado está activo. No se ha completado el ensayo de dos días ni toda la validación física. El archivo de referencia del APK es [VERIFICACION_COMPILACION.json](../VERIFICACION_COMPILACION.json): **275 pruebas en 42 suites, 0 fallos, 0 errores y 0 omitidas; lint con 0 errores y 96 advertencias**. El hash leído en el TV coincidió con el compilado.
 
 Se ejecutaron `testReleaseUnitTest`, `lintRelease` y `assembleRelease`; no se rebajaron criterios para aprobar. Las primeras versiones tenían 263 pruebas; las cuatro de saludo añadidas reproducen el error nocturno y verifican las transiciones colombianas de 05:00, 12:00 y 18:00. La prueba inicial falló antes de corregir esos límites. Compilar correctamente no certifica reproducción ni periféricos físicos.
+
+## Actualización deportiva y fecha del 1 de diciembre de 2026
+
+- Ocho casos nuevos, once en total para el parser: fase y edición actuales, paso a final, nueva temporada, copa, torneo desconocido, datos incompletos, identidad local/visitante y validación de IDs del CDN. Las pruebas de competición fallaron antes de corregir el código. Una mutación que invertía la condición de edición fue detectada por las pruebas.
+- La agenda real capturada se interpretó como América de Cali local (ID 66), Millonarios visitante (ID 184), 20:30 de Colombia y «Cuadrangulares Liga BetPlay 2026-II». Este último texto se contrastó con la programación oficial enlazada en [la actualización](ACTUALIZACION_AGENDA_2026-12-01.md).
+- Captura real del TV revisada: ambos escudos en el lado correcto, textos centrados, recuadro de menor ancho y fecha española con año, sin recortes. Fondo opción 3 y orden personal de apps conservados.
+- APK 3.1.0/versionCode 10 instalado con `-r`, misma firma y mismos permisos; no se borraron datos. Lista de accesibilidad idéntica a la previa, servicio enlazado con capacidades 0 y retorno ADB de HOME al launcher confirmado. Se realizaron seis movimientos de foco.
+- El lector automático de jerarquía no produjo un archivo utilizable en este firmware; la validación del contenido y la geometría se hizo por inspección de capturas reales. No se declara una comprobación automática de esos textos.
+- Memoria PSS observada: 36 253 KiB, aproximadamente 35,4 MiB. Reproducción con decodificador `OMX.realtek.video.decoder`: 0 cuadros descartados de 2 348 registrados. Dos intervalos breves de CPU por diferencias de `/proc/stat` y `/proc/<PID>/stat`: TV 8,05–8,14 % y launcher 0,674–0,771 % de la capacidad total de los núcleos. Son muestras breves, no una garantía de estabilidad prolongada.
+- Sin entradas de caída del proceso del launcher en el fragmento de log consultado. El registro de salida reciente corresponde a la actualización del paquete. No se reinició el TV para esta instalación ni se repitió la batería de apertura de todas las apps.
+
+Las cinco advertencias nuevas de lint son `SetTextI18n`, por cadenas de la tarjeta española y composición de textos; se suman a las 91 anteriores. Se revisaron y no se añadieron supresiones ni se desactivaron pruebas. La internacionalización de esa tarjeta fuera del español queda como limitación de la adaptación.
+
+Los cambios futuros de competición y localía se probaron con datos sintéticos; la agenda real solo permite observar el encuentro vigente. El ensayo de dos días y los periféricos físicos siguen pendientes.
 
 El script de accesibilidad tiene cuatro escenarios simulados: preservar otros servicios, activación idempotente, desactivación conservando otros y reversión a lista vacía. Incluye la regresión que exige abrir la interfaz al habilitarlo si Google TV ya estaba visible. Estas pruebas no contactan el TV.
 

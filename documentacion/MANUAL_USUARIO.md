@@ -83,9 +83,15 @@ La consulta estándar de enlaces web no confirmó un navegador completo instalad
 
 ## Millonarios FC
 
-La tarjeta muestra el próximo partido disponible, rival, competencia y hora de Colombia, con el escudo a la derecha. El escudo está incluido localmente, sin animación ni descargas periódicas. La línea de competencia y fuente usa un tamaño menor que el rival, la fecha y la hora. Consulta la agenda pública enlazada por la página oficial del club, sin acceder a tu cuenta. Como máximo intenta actualizar cada seis horas mientras el inicio está visible; si falla, espera al menos treinta minutos antes de otro intento.
+La tarjeta muestra el próximo partido disponible con el **escudo local a la izquierda**, los textos centrados y el **escudo visitante a la derecha**. Cuando Millonarios cambia de localía, su escudo cambia de lado. El recuadro es compacto y conserva un pequeño margen alrededor de los escudos.
 
-Si una consulta falla muestra el dato guardado con una indicación de falta de actualización. No detecta inmediatamente cada pérdida de conexión mientras la caché sigue vigente. Sin una fecha futura fiable muestra **Programación por confirmar**. No es un marcador en vivo ni garantiza cambios de última hora; confirma la programación oficial antes de organizarte. La tarjeta integrada mostró un próximo partido en el TV; la programación depende de la fuente pública.
+La última línea identifica la competición, fase y edición que permita confirmar la agenda: por ejemplo, «Cuadrangulares Liga BetPlay 2026-II», «Final Liga BetPlay 2026-II» o «Copa Colombia 2027». No se fija una competición ni un año en el código. Si no hay fase o edición fiable, se omite esa parte; un torneo desconocido nunca se convierte automáticamente en copa. La equivalencia entre «Grupo A/B» de esta fuente y cuadrangulares se limita a la liga colombiana con edición identificada.
+
+La consulta usa la agenda pública enlazada por la página oficial del club, sin acceder a cuentas. La caché válida dura seis horas y una consulta fallida se reintenta tras al menos treinta minutos. Mientras el inicio permanece visible se programa una comprobación al vencer ese plazo o al comenzar el partido anunciado; al salir del inicio se cancela esa comprobación. Volver a HOME también comprueba si corresponde actualizar. **El cambio de competición se refleja al obtener un nuevo encuentro válido de la fuente; no es una actualización instantánea ni un marcador en vivo.**
+
+El escudo de Millonarios sigue incluido localmente. El rival se identifica con el ID público del equipo y se descarga por HTTPS del CDN enlazado en la agenda; se conserva una sola imagen en caché privada. Si el ID o la descarga fallan, no se reutiliza el escudo de otro equipo: ese lado queda sin imagen y los nombres siguen visibles. Los escudos conservan sus proporciones y no se animan.
+
+Si una consulta falla y todavía hay un encuentro futuro guardado, la cabecera de la tarjeta indica **DATO GUARDADO**. No detecta inmediatamente cada pérdida de conexión mientras la caché sigue vigente. Sin una fecha futura fiable muestra **Programación por confirmar**. Confirma la programación oficial antes de organizarte: depende de la fuente pública y puede haber cambios de última hora.
 
 ## Salvapantallas
 
@@ -101,4 +107,4 @@ El inicio de Google TV se deja instalado y habilitado. Puede seleccionarse desde
 
 ## Último ajuste de legibilidad
 
-El bloque superior izquierdo usa saludo de 22 sp en negrilla, reloj de 72 sp y día/fecha de 20 sp. El marco de selección mantiene el azul con relleno de aproximadamente 15–20 % de opacidad y un borde visible; los iconos quedan legibles debajo. La tarjeta de Millonarios conserva 330 × 86 dp, con escudo de 68 dp desplazado hacia el texto. Competencia y fuente usan el 74 % del tamaño principal y un tono azul gris claro.
+El bloque superior izquierdo usa saludo de 22 sp en negrilla, reloj de 72 sp y día/fecha de 20 sp. La fecha española del inicio incluye el año. El marco de selección mantiene el azul con relleno de aproximadamente 15–20 % de opacidad y un borde visible; los iconos quedan legibles debajo. La tarjeta deportiva usa 300 × 86 dp, con escudos de 60 dp de ancho y textos centrados. La competición aparece más pequeña y en azul gris claro. El formato de fecha del salvapantallas permanece independiente.

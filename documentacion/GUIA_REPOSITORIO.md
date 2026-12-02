@@ -14,6 +14,7 @@ Antes de replicar o redistribuir, leer [Advertencias y responsabilidad](ADVERTEN
 | Saber qué está comprobado | [Estado instalado](ESTADO_INSTALACION.md) | [Validaciones](VALIDACIONES.md) y [checklist](CHECKLIST_VALIDACION.md) |
 | Evaluar consumo y aperturas | [Rendimiento de apps](PERFORMANCE_APPS.md) | [Hardware](HARDWARE.md) y límites del ensayo |
 | Entender qué cambió | [Cambios respecto al original](CAMBIOS_RESPECTO_AL_ORIGINAL.md) | [Asistente HOME](ASISTENTE_HOME.md) |
+| Entender escudos, competición y fecha con año | [Actualización de la agenda](ACTUALIZACION_AGENDA_2026-12-01.md) | [Manual de usuario](MANUAL_USUARIO.md) |
 | Volver a Google TV | [Recuperación](RECUPERACION.md) | [Alcance del respaldo](respaldo/README.md) |
 | Publicar o contribuir | [Publicación y privacidad](PUBLICACION.md) | [Créditos](CREDITOS_Y_LICENCIAS.md), [advertencias](ADVERTENCIAS_Y_RESPONSABILIDAD.md) y [recursos de terceros](RECURSOS_TERCEROS.md) |
 | Consultar cómo se organizó el trabajo | [Plan de implementación](tasks/plan.md) | [Seguimiento](tasks/todo.md) |
@@ -47,7 +48,7 @@ Ruta base: [launcher/app/src/main/](../launcher/app/src/main/).
 |---|---|
 | Inicio, navegación y accesos | [MainActivity.java](../launcher/app/src/main/java/com/gathin/tvhome/MainActivity.java) |
 | Video, corriente y estático | [ChallengerBackdrop.java](../launcher/app/src/main/java/com/gathin/tvhome/ChallengerBackdrop.java) |
-| Agenda y escudo | [MillosPanel.java](../launcher/app/src/main/java/com/gathin/tvhome/MillosPanel.java) y [parser](../launcher/app/src/main/java/com/gathin/tvhome/MillosFixtureParser.java) |
+| Agenda y escudos | [MillosPanel.java](../launcher/app/src/main/java/com/gathin/tvhome/MillosPanel.java), [parser](../launcher/app/src/main/java/com/gathin/tvhome/MillosFixtureParser.java) y [caché del rival](../launcher/app/src/main/java/com/gathin/tvhome/MillosCrestSource.java) |
 | Redirección de HOME | [HomeKeyService.java](../launcher/app/src/main/java/com/gathin/tvhome/HomeKeyService.java) y [configuración de accesibilidad](../launcher/app/src/main/res/xml/home_key_service.xml) |
 | Iconos y selección | [AppAdapter.java](../launcher/app/src/main/java/com/gathin/tvhome/AppAdapter.java) y [GlassView.java](../launcher/app/src/main/java/com/gathin/tvhome/GlassView.java) |
 | Saludo colombiano | [ColombiaGreeting.java](../launcher/app/src/main/java/com/gathin/tvhome/ColombiaGreeting.java) |

@@ -76,7 +76,10 @@ Este es el registro maestro: las casillas marcadas describen evidencia ya obteni
 
 ## 6. Agenda deportiva y funcionamiento sin red
 
-- [ ] Próximo encuentro con rival, fecha y hora de Colombia; escudo disponible sin Internet porque es local.
+- [ ] Próximo encuentro con rival, fecha y hora de Colombia; local a la izquierda, visitante a la derecha y textos centrados dentro del recuadro compacto.
+- [ ] Escudo de Millonarios disponible sin Internet; rival disponible si está en caché. Con ID o imagen ausente, omitir el escudo rival sin mostrar el de otro equipo.
+- [ ] Competición, edición y fase acordes al encuentro de la agenda; al pasar de cuadrangulares a final, copa u otra temporada no conservar la etiqueta anterior. No inventar datos ausentes.
+- [ ] Día y fecha del inicio incluyen el año; no se corta el texto y el salvapantallas original sigue disponible.
 - [ ] Sin fecha fiable: «Programación por confirmar»; no inventar rival ni horario.
 - [ ] Sin red: interfaz y apps locales accesibles; con dato guardado, indicar el estado cuando falle una consulta real.
 - [ ] Confirmar que no se sondea continuamente: caché de seis horas si la consulta funciona y reintento mínimo de treinta minutos si falla.

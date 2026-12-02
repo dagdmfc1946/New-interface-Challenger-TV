@@ -2,10 +2,10 @@
 
 [Guía del repositorio](GUIA_REPOSITORIO.md)
 
-Fecha: 25 de octubre de 2026 (Colombia).
+Última actualización: 1 de diciembre de 2026 (Colombia). El registro inicial corresponde al 25 de octubre de 2026.
 
 - Publicado en la rama `dev-TV`; sin modificar `main`.
-- Interfaz actualizada e instalada con opción 3, iconos ampliados/redondeados, orden guardado y tarjeta deportiva con escudo y línea secundaria menor.
+- Versión 3.1.0 instalada con opción 3, iconos ampliados/redondeados y orden conservado. Tarjeta deportiva compacta de 300 × 86 dp, escudos de local y visitante, texto centrado y competición/fase/edición según la agenda. Fecha española del inicio con año. Consulta [fuentes y límites](ACTUALIZACION_AGENDA_2026-12-01.md).
 - Cabecera ampliada: saludo de 22 sp en negrilla, reloj 72 sp y día/fecha 20 sp; saludo nocturno colombiano y nombre local conservados al reabrir; el nombre y capturas personalizadas no se publican.
 - Botón de temporizador entre red y Ajustes: abre el panel original y permite salir sin programar un apagado.
 - Corriente suave e imagen estática incluidas como alternativas; cambio de modo y persistencia pendientes de prueba funcional.

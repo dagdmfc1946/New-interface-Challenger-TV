@@ -23,7 +23,7 @@ Toda la documentación Markdown está en [documentacion/](documentacion/), excep
 - Saludo de 22 sp en negrilla, reloj de 72 sp y día/fecha de 20 sp; nombre guardado solo en el TV.
 - Iconos originales ampliados y redondeados, orden editable y un único resaltado azul translúcido.
 - Entradas, red, temporizador nativo y Ajustes originales en la parte superior derecha.
-- Agenda de Millonarios FC con escudo local, hora de Colombia y caché.
+- Agenda de Millonarios FC con escudos según local/visitante, competición y edición del encuentro, hora de Colombia y caché. Fecha del inicio con año. Consulta los [detalles de esta actualización](documentacion/ACTUALIZACION_AGENDA_2026-12-01.md).
 - No se deshabilitaron apps ni servicios originales. Voz, TDT, HDMI, duplicación y salvapantallas requieren completar las pruebas físicas documentadas.
 
 ## Código y construcción
