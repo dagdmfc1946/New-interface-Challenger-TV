@@ -41,4 +41,18 @@ public class MillosFixtureParserTest {
         assertEquals("Liga BetPlay",MillosFixtureParser.next(
                 agenda("colombia","","Grupo B - Fecha 4"),Instant.EPOCH).competition);
     }
+    @Test public void preservesTheProviderHomeAndAwayTeamIds(){
+        String html=agenda("colombia","Colombia - Primera División II 2026","Grupo B - Fecha 4")
+                .replace("<img class=\"mc-teamLogo\" alt=\"América de Cali\">", "<div class=\"first mc-homeTeam mc-team\" data-id=\"66\"><img class=\"mc-teamLogo\" alt=\"América de Cali\"></div>")
+                .replace("<img class=\"mc-teamLogo\" alt=\"Millonarios\">", "<div class=\"second mc-awayTeam mc-team\" data-id=\"184\"><img class=\"mc-teamLogo\" alt=\"Millonarios\"></div>");
+        MillosFixtureParser.Fixture f=MillosFixtureParser.next(html,Instant.EPOCH);
+        assertEquals("66",f.homeId); assertEquals("184",f.awayId);
+        f=MillosFixtureParser.next(html.replace("mc-homeTeam","swap").replace("mc-awayTeam","mc-homeTeam").replace("swap","mc-awayTeam"),Instant.EPOCH);
+        assertEquals("Millonarios",f.home); assertEquals("184",f.homeId);
+        assertEquals("América de Cali",f.away); assertEquals("66",f.awayId);
+    }
+    @Test public void crestSourceAcceptsOnlyNumericTeamIds(){
+        assertEquals("https://1287719000.rsc.cdn77.org/escudos/66.gif",MillosCrestSource.url("66"));
+        for(String id:new String[]{null,"","0","../66","66?x=1","https://example.com","1234567"})assertNull(MillosCrestSource.url(id));
+    }
 }

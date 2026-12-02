@@ -1,40 +1,136 @@
 package com.gathin.tvhome;
-import android.content.*;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
-import android.text.SpannableString;
-import android.text.Spanned;
-import android.text.style.RelativeSizeSpan;
-import android.text.style.ForegroundColorSpan;
-import android.view.*;
-import android.widget.*;
-import java.io.*;
-import java.net.*;
-import java.time.*;
+import android.view.Gravity;
+import android.view.View;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.time.Instant;
+import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
-import java.util.concurrent.*;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
-/** Public agenda cache; no polling loop or permanent service. */
+/** Public agenda and one opponent crest; no permanent service or background polling. */
 final class MillosPanel {
     static final String URL="https://clubmillonariosgc.datafactory.la/html/v3/htmlCenter/data/deportes/futbol/todos/pages/es/agenda.html";
-    final TextView text;final SharedPreferences cache;final ExecutorService worker=Executors.newSingleThreadExecutor();
-    boolean active,closed;volatile boolean loading;
-    MillosPanel(Context context,FrameLayout root){cache=context.getSharedPreferences("millos_cache",0);float dp=context.getResources().getDisplayMetrics().density;
-        LinearLayout panel=new LinearLayout(context);panel.setOrientation(LinearLayout.HORIZONTAL);panel.setGravity(Gravity.CENTER_VERTICAL);panel.setFocusable(false);panel.setPadding((int)(14*dp),(int)(8*dp),(int)(14*dp),(int)(8*dp));
-        text=new TextView(context);text.setTextColor(Color.WHITE);text.setTextSize(14);text.setFocusable(false);text.setMaxLines(6);text.setShadowLayer(2*dp,0,dp,Color.BLACK);
-        panel.addView(text,new LinearLayout.LayoutParams(0,-2,1));
-        ImageView crest=new ImageView(context);crest.setImageResource(R.drawable.millonarios_crest);crest.setScaleType(ImageView.ScaleType.FIT_CENTER);crest.setFocusable(false);crest.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        LinearLayout.LayoutParams logo=new LinearLayout.LayoutParams((int)(68*dp),(int)(68*dp));logo.leftMargin=(int)(4*dp);logo.rightMargin=(int)(16*dp);panel.addView(crest,logo);
-        GradientDrawable bg=new GradientDrawable();bg.setColor(0xDF10273D);bg.setCornerRadius(12*dp);panel.setBackground(bg);
-        FrameLayout.LayoutParams p=new FrameLayout.LayoutParams((int)(330*dp),(int)(86*dp),Gravity.TOP|Gravity.END);p.topMargin=(int)(96*dp);p.rightMargin=(int)(58*dp);root.addView(panel,p);render();}
-    void start(){active=true;render();long last=cache.getLong("attempt",0),ttl=cache.getBoolean("ok",false)?6*3600000L:30*60000L;if(loading||System.currentTimeMillis()-last<ttl)return;loading=true;cache.edit().putLong("attempt",System.currentTimeMillis()).apply();worker.execute(()->{
-        HttpURLConnection c=null;boolean ok=false;try{
-            c=(HttpURLConnection)new java.net.URL(URL).openConnection();c.setConnectTimeout(8000);c.setReadTimeout(8000);c.setInstanceFollowRedirects(false);c.setRequestProperty("User-Agent","ChallengerHome/1.0");if(c.getResponseCode()!=200)throw new IOException("agenda unavailable");
-            ByteArrayOutputStream bytes=new ByteArrayOutputStream();try(InputStream in=c.getInputStream()){byte[] buffer=new byte[8192];int n;while((n=in.read(buffer))!=-1){if(bytes.size()+n>1_000_000)throw new IOException("agenda too large");bytes.write(buffer,0,n);}}
-            MillosFixtureParser.Fixture f=MillosFixtureParser.next(bytes.toString("UTF-8"),Instant.now());if(f!=null){cache.edit().putString("match",f.home+" vs. "+f.away).putString("competition",f.competition).putLong("kickoff",f.kickoff.toEpochMilli()).putLong("updated",System.currentTimeMillis()).apply();ok=true;}
-        }catch(IOException|RuntimeException ignored){/* keep cache, show update status */}finally{if(c!=null)c.disconnect();cache.edit().putBoolean("ok",ok).apply();loading=false;text.post(()->{if(active&&!closed)render();});}
-    });}
-    void render(){long time=cache.getLong("kickoff",0);String body="MILLONARIOS FC\nPróximo partido\nProgramación por confirmar";if(time>System.currentTimeMillis()){String date=DateTimeFormatter.ofPattern("EEE d MMM · HH:mm",new Locale("es","CO")).withZone(ZoneId.of("America/Bogota")).format(Instant.ofEpochMilli(time));body="MILLONARIOS FC\n"+cache.getString("match","")+"\n"+date+" · COL\n"+cache.getString("competition","")+" · "+(cache.getBoolean("ok",false)?"Agenda del club":"Dato guardado; sin actualizar");SpannableString styled=new SpannableString(body);styled.setSpan(new RelativeSizeSpan(0.74f),body.lastIndexOf('\n')+1,body.length(),Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);styled.setSpan(new ForegroundColorSpan(0xFFCBD9E6),body.lastIndexOf('\n')+1,body.length(),Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);text.setText(styled);}else text.setText(body);}
-    void stop(){active=false;}void close(){active=false;closed=true;worker.shutdownNow();}
+    private static final long SUCCESS_TTL=6*3600_000L,RETRY_TTL=30*60_000L;
+    private final Context context;
+    private final SharedPreferences cache;
+    private final ExecutorService worker=Executors.newSingleThreadExecutor();
+    private final TextView title,teams,kickoff,competition;
+    private final ImageView homeCrest,awayCrest;
+    private boolean active,closed,loading,crestLoaded;
+    private final Runnable refresh=()->{if(active)start();};
+    private Bitmap rivalBitmap;
+    private String rivalBitmapId="";
+
+    MillosPanel(Context context,FrameLayout root){
+        this.context=context.getApplicationContext();
+        cache=context.getSharedPreferences("millos_cache",Context.MODE_PRIVATE);
+        float dp=context.getResources().getDisplayMetrics().density;
+        LinearLayout panel=new LinearLayout(context);panel.setOrientation(LinearLayout.HORIZONTAL);
+        panel.setGravity(Gravity.CENTER_VERTICAL);panel.setFocusable(false);
+        panel.setPadding(Math.round(10.5f*dp),Math.round(6*dp),Math.round(10.5f*dp),Math.round(6*dp));
+        homeCrest=crest(context);awayCrest=crest(context);
+        panel.addView(homeCrest,new LinearLayout.LayoutParams(Math.round(60*dp),Math.round(67.5f*dp)));
+        LinearLayout copy=new LinearLayout(context);copy.setOrientation(LinearLayout.VERTICAL);copy.setGravity(Gravity.CENTER);
+        title=line(context,9,1);teams=line(context,12,2);kickoff=line(context,10.5f,1);competition=line(context,9,2);
+        competition.setTextColor(0xFFCBD9E6);
+        copy.addView(title);addLine(copy,teams,2*dp);addLine(copy,kickoff,2*dp);addLine(copy,competition,2*dp);
+        panel.addView(copy,new LinearLayout.LayoutParams(0,-2,1));
+        panel.addView(awayCrest,new LinearLayout.LayoutParams(Math.round(60*dp),Math.round(67.5f*dp)));
+        GradientDrawable bg=new GradientDrawable();bg.setColor(0xF010273D);bg.setCornerRadius(12*dp);panel.setBackground(bg);
+        FrameLayout.LayoutParams position=new FrameLayout.LayoutParams(Math.round(300*dp),Math.round(86*dp),Gravity.TOP|Gravity.END);
+        position.topMargin=Math.round(96*dp);position.rightMargin=Math.round(58*dp);root.addView(panel,position);
+        render();
+    }
+    private static TextView line(Context context,float size,int maxLines){
+        TextView t=new TextView(context);t.setTextColor(Color.WHITE);t.setTextSize(size);t.setGravity(Gravity.CENTER);
+        t.setIncludeFontPadding(false);t.setMaxLines(maxLines);t.setFocusable(false);
+        t.setLayoutParams(new LinearLayout.LayoutParams(-1,-2));return t;
+    }
+    private static void addLine(LinearLayout parent,TextView text,float margin){
+        LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.topMargin=Math.round(margin);parent.addView(text,p);
+    }
+    private static ImageView crest(Context context){
+        ImageView v=new ImageView(context);v.setScaleType(ImageView.ScaleType.FIT_CENTER);v.setFocusable(false);return v;
+    }
+    private long ttl(long now){return cache.getBoolean("ok",false)&&cache.getLong("kickoff",0)>now?SUCCESS_TTL:RETRY_TTL;}
+    void start(){
+        if(closed)return;
+        active=true;title.removeCallbacks(refresh);render();
+        long now=System.currentTimeMillis();
+        boolean due=now-cache.getLong("attempt_v2",0)>=ttl(now);
+        if(loading)return;
+        if(!due&&crestLoaded){schedule();return;}
+        loading=true;
+        if(due)cache.edit().putLong("attempt_v2",now).apply();
+        worker.execute(()->{
+            if(due)updateAgenda();
+            String id=rivalId();Bitmap bitmap=MillosCrestSource.load(this.context,id);
+            title.post(()->{
+                loading=false;if(closed)return;
+                rivalBitmapId=id;rivalBitmap=bitmap;crestLoaded=true;
+                if(active){render();schedule();}
+            });
+        });
+    }
+    private void updateAgenda(){
+        boolean ok=false;
+        try {
+            String html=new String(MillosCrestSource.read(URL,1_000_000),StandardCharsets.UTF_8);
+            MillosFixtureParser.Fixture f=MillosFixtureParser.next(html,Instant.now());
+            if(f!=null){
+                cache.edit().putString("home",f.home).putString("away",f.away)
+                        .putString("home_id",f.homeId).putString("away_id",f.awayId)
+                        .putString("match",f.home+" vs. "+f.away).putString("competition",f.competition)
+                        .putLong("kickoff",f.kickoff.toEpochMilli()).putLong("updated",System.currentTimeMillis()).apply();
+                ok=true;
+            }
+        }catch(IOException|RuntimeException ignored){ /* retain a future cached fixture, explicitly marked */ }
+        finally{cache.edit().putBoolean("ok",ok).apply();}
+    }
+    private String rivalId(){
+        return cache.getString("home","").equals("Millonarios")?cache.getString("away_id",""):cache.getString("home_id","");
+    }
+    private void schedule(){
+        title.removeCallbacks(refresh);if(!active||closed)return;
+        long now=System.currentTimeMillis(),delay=Math.max(1000,ttl(now)-(now-cache.getLong("attempt_v2",0)));
+        long time=cache.getLong("kickoff",0);if(time>now)delay=Math.min(delay,time-now);
+        title.postDelayed(refresh,Math.max(1000,delay));
+    }
+    private void render(){
+        long time=cache.getLong("kickoff",0);
+        if(time<=System.currentTimeMillis()){
+            title.setText("MILLONARIOS FC");teams.setText("Próximo partido");kickoff.setText("Programación por confirmar");competition.setText("");
+            homeCrest.setVisibility(View.INVISIBLE);awayCrest.setImageResource(R.drawable.millonarios_crest);awayCrest.setVisibility(View.VISIBLE);
+            awayCrest.setContentDescription("Millonarios FC");return;
+        }
+        title.setText(cache.getBoolean("ok",false)?"MILLONARIOS FC":"MILLONARIOS · DATO GUARDADO");
+        String home=cache.getString("home",""),away=cache.getString("away","");
+        teams.setText(home.isEmpty()?cache.getString("match",""):home+"\nvs. "+away);
+        kickoff.setText(DateTimeFormatter.ofPattern("EEE d MMM · HH:mm",new Locale("es","CO"))
+                .withZone(ZoneId.of("America/Bogota")).format(Instant.ofEpochMilli(time)).toUpperCase(new Locale("es","CO"))+" COL");
+        competition.setText(cache.getString("competition","Competición por confirmar"));
+        showCrest(homeCrest,home,cache.getString("home_id",""),"local");
+        showCrest(awayCrest,away,cache.getString("away_id",""),"visitante");
+    }
+    private void showCrest(ImageView image,String name,String id,String role){
+        if(name.equals("Millonarios")){image.setImageResource(R.drawable.millonarios_crest);image.setVisibility(View.VISIBLE);}
+        else if(!id.isEmpty()&&id.equals(rivalBitmapId)&&rivalBitmap!=null){image.setImageBitmap(rivalBitmap);image.setVisibility(View.VISIBLE);}
+        else image.setVisibility(View.INVISIBLE);
+        image.setContentDescription("Escudo "+role+": "+name);
+    }
+    void stop(){active=false;title.removeCallbacks(refresh);}
+    void close(){stop();closed=true;worker.shutdownNow();}
 }
