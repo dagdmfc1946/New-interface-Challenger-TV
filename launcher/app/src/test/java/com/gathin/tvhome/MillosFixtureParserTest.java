@@ -11,4 +11,34 @@ public class MillosFixtureParserTest {
     }
     @Test public void refusesUnspecifiedZoneAndWrongTeams(){assertNull(MillosFixtureParser.next(row("20261103","22:10","Millonarios","América"),Instant.EPOCH));assertNull(MillosFixtureParser.next("var originalGMT=-03;"+row("20261103","22:10","Otros","América"),Instant.EPOCH));}
     @Test public void doesNotShowFinishedOrMalformedDates(){assertNull(MillosFixtureParser.next("var originalGMT=-03;"+row("20269903","22:10","Millonarios","América"),Instant.EPOCH));}
+
+    private String agenda(String code,String title,String phase){
+        return "var originalGMT=-03;"+row("20261201","22:30","América de Cali","Millonarios")
+                .replace("data-title=\"colombia\"", "data-title=\""+code+"\"")
+                +"<span class=\"mc-titleFirst\">"+title+"</span><span class=\"mc-titleSecond\">"+phase+"</span>";
+    }
+    @Test public void namesCurrentLeagueSeasonAndQuadrangularPhase(){
+        assertEquals("Cuadrangulares Liga BetPlay 2026-II",MillosFixtureParser.next(
+                agenda("colombia","Colombia - Primera División II 2026","Grupo B - Fecha 4"),Instant.EPOCH).competition);
+    }
+    @Test public void doesNotKeepQuadrangularLabelWhenPhaseChanges(){
+        assertEquals("Final Liga BetPlay 2026-II",MillosFixtureParser.next(
+                agenda("colombia","Colombia - Primera División II 2026","Final - Vuelta"),Instant.EPOCH).competition);
+    }
+    @Test public void updatesSeasonAndOmitsUnspecifiedPhase(){
+        assertEquals("Liga BetPlay 2027-I",MillosFixtureParser.next(
+                agenda("colombia","Colombia - Primera División I 2027","Fecha 1"),Instant.EPOCH).competition);
+    }
+    @Test public void changesToCupRatherThanKeepingLeague(){
+        assertEquals("Cuartos de final Copa Colombia 2027",MillosFixtureParser.next(
+                agenda("colombia_copa","Colombia - Copa Colombia 2027","Cuartos de Final - Ida"),Instant.EPOCH).competition);
+    }
+    @Test public void unknownCompetitionIsNeverAssumedToBeCup(){
+        assertEquals("Competición por confirmar",MillosFixtureParser.next(
+                agenda("other","",""),Instant.EPOCH).competition);
+    }
+    @Test public void missingSeasonDoesNotInventAnEdition(){
+        assertEquals("Liga BetPlay",MillosFixtureParser.next(
+                agenda("colombia","","Grupo B - Fecha 4"),Instant.EPOCH).competition);
+    }
 }
